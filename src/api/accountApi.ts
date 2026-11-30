@@ -42,27 +42,36 @@ export class AccountApi {
 
     while (attempts < maxAttempts) {
       attempts++;
-      const response = await this.request.post('/api/createAccount', {
-        form: {
-          name: user.name,
-          email: user.email,
-          password: user.password,
-          title: user.title,
-          birth_date: user.birth_date,
-          birth_month: user.birth_month,
-          birth_year: user.birth_year,
-          firstname: user.firstname,
-          lastname: user.lastname,
-          company: user.company,
-          address1: user.address1,
-          address2: user.address2,
-          country: user.country,
-          zipcode: user.zipcode,
-          state: user.state,
-          city: user.city,
-          mobile_number: user.mobile_number,
-        },
-      });
+      let response;
+      try {
+        response = await this.request.post('/api/createAccount', {
+          form: {
+            name: user.name,
+            email: user.email,
+            password: user.password,
+            title: user.title,
+            birth_date: user.birth_date,
+            birth_month: user.birth_month,
+            birth_year: user.birth_year,
+            firstname: user.firstname,
+            lastname: user.lastname,
+            company: user.company,
+            address1: user.address1,
+            address2: user.address2,
+            country: user.country,
+            zipcode: user.zipcode,
+            state: user.state,
+            city: user.city,
+            mobile_number: user.mobile_number,
+          },
+        });
+      } catch (networkErr) {
+        if (attempts < maxAttempts) {
+          await new Promise(resolve => setTimeout(resolve, 1500));
+          continue;
+        }
+        throw networkErr;
+      }
 
       const rawText = await response.text();
       let body: any;

@@ -41,7 +41,7 @@ export class BasePage {
    */
   async applyAdBlocker(): Promise<void> {
     await this.page.route(
-      /(googlesyndication|doubleclick|google-analytics|adservice)/,
+      /(googlesyndication|doubleclick|google-analytics|adservice|googleads|pagead)/,
       route => route.abort()
     );
   }

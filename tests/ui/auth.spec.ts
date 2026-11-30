@@ -15,6 +15,50 @@ test.describe('Authentication Tests - System Under Test: Automation Exercise', (
     await loginPage.applyAdBlocker();
   });
 
+  test('TC-AE-AUTH-001: Register new user with full profile details and delete account', {
+    tag: ['@auth', '@smoke', '@P0', '@REQ-AE-AUTH', '@AE-01'],
+  }, async () => {
+    const newUser: UserAccountData = generateUniqueUser('ui_reg');
+    let deletedViaUi = false;
+
+    try {
+      // 1. Navigate to /login and verify signup heading
+      await loginPage.goto();
+      await expect(loginPage.signupFormHeading).toBeVisible();
+
+      // 2. Enter name and unique email and submit initial signup
+      await loginPage.signup(newUser.name, newUser.email);
+      await expect(loginPage.accountInfoHeading).toBeVisible();
+
+      // 3. Complete full account and address registration form
+      await loginPage.completeRegistrationForm(newUser);
+      await expect(loginPage.accountCreatedHeading).toBeVisible();
+      await expect(loginPage.accountCreatedHeading).toContainText(/ACCOUNT CREATED!/i);
+
+      // 4. Continue and assert authenticated session in header
+      await loginPage.clickContinue();
+      await expect(loginPage.loggedInUserText).toBeVisible();
+      await expect(loginPage.loggedInUserText).toContainText(newUser.name);
+
+      // 5. Delete disposable account via UI and verify confirmation
+      await loginPage.deleteAccountViaUi();
+      await expect(loginPage.accountDeletedHeading).toBeVisible();
+      await expect(loginPage.accountDeletedHeading).toContainText(/ACCOUNT DELETED!/i);
+      deletedViaUi = true;
+      await loginPage.clickContinue();
+    } finally {
+      if (!deletedViaUi) {
+        const cleanup = await accountApi.deleteAccount(newUser.email, newUser.password);
+        test.info().annotations.push({
+          type: cleanup.success ? 'cleanup_status' : 'cleanup_warning',
+          description: cleanup.success
+            ? `Fallback API cleanup deleted ${newUser.email}`
+            : cleanup.message || `Fallback cleanup incomplete for ${newUser.email}`,
+        });
+      }
+    }
+  });
+
   test('TC-AE-AUTH-002: User login with valid credentials and subsequent logout', {
     tag: ['@auth', '@smoke', '@REQ-AE-AUTH'],
   }, async () => {

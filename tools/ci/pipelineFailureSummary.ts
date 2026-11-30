@@ -611,10 +611,19 @@ function renderFailureDetailBlock(
     `- **Status:** \`${failure.status || 'failed'}\` · **Attempts:** ${attemptCount} · **Duration:** ${formatDuration(failure.durationMs)}`
   );
   lines.push(
-    `- **RCA Classification:** \`${category}\` (${confidence}% confidence · Rule: \`${matchedRule}\`)`
+    `- **RCA Classification:** \`${category}\` (${confidence}% confidence · Rule: \`${matchedRule}\`)${failure.businessSeverity ? ` · **Severity:** \`${failure.businessSeverity}\`` : ''}`
   );
+  if (failure.confidenceAdjustmentNote) {
+    lines.push(`- **Confidence Calibration:** ${cleanDiagnosticText(failure.confidenceAdjustmentNote, 300)}`);
+  }
   if (failure.rca?.explanation) {
     lines.push(`- **Diagnosis:** ${cleanDiagnosticText(failure.rca.explanation, 500)}`);
+  }
+  if (failure.alternatives && failure.alternatives.length > 0) {
+    lines.push(`- **Competing Hypotheses (Alternatives):** ${failure.alternatives.map(a => cleanDiagnosticText(a, 150)).join('; ')}`);
+  }
+  if (failure.validation) {
+    lines.push(`- **Validation Step:** ${cleanDiagnosticText(failure.validation, 300)}`);
   }
   const recommendedAction = analysisItem?.recommendedAction || failure.rca?.recommendedAction;
   if (recommendedAction) {

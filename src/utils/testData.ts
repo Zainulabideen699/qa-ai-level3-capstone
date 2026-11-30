@@ -50,3 +50,34 @@ export function generateUniqueUser(prefix: string = 'testuser'): UserAccountData
     mobile_number: '5551234567',
   };
 }
+
+/**
+ * Strictly invented dummy payment details for the practice site's simulated checkout form.
+ * Never use real card numbers or personal financial data.
+ */
+export interface DummyPaymentData {
+  nameOnCard: string;
+  cardNumber: string;
+  cvc: string;
+  expiryMonth: string;
+  expiryYear: string;
+}
+
+export function generateDummyPayment(cardholderName: string = 'QA Practice Cardholder'): DummyPaymentData {
+  return {
+    nameOnCard: cardholderName,
+    cardNumber: '4111111111110000',
+    cvc: '123',
+    expiryMonth: '12',
+    expiryYear: '2030',
+  };
+}
+
+/**
+ * Parse a currency string (e.g. "Rs. 1,500") into its numeric value.
+ */
+export function parseCurrencyAmount(priceText: string): number {
+  const cleaned = (priceText || '').replace(/,/g, '');
+  const match = cleaned.match(/[-+]?[0-9]*\.?[0-9]+/);
+  return match ? parseFloat(match[0]) : 0;
+}

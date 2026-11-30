@@ -118,4 +118,74 @@ test.describe('Product Catalog Tests - Automation Exercise', () => {
       ).toBeVisible();
     }
   );
+
+  /**
+   * PROD-005 | AE-09
+   * Verify category navigation and product filtering (Women -> Dress, Men -> Tshirts).
+   */
+  test(
+    'TC-AE-PROD-005: Filter products by category in left sidebar @products @P1 @REQ-AE-PROD @AE-09',
+    async () => {
+      await productPage.applyAdBlocker();
+
+      // 1. Filter by Women > Dress
+      await productPage.selectCategory('Women', 'Dress');
+      await expect(productPage.catalogHeading).toBeVisible();
+      await expect(productPage.catalogHeading).toContainText(/Women\s*-\s*Dress\s*Products/i);
+      expect(await productPage.getProductCardsCount()).toBeGreaterThan(0);
+
+      // 2. Switch category to Men > Tshirts
+      await productPage.selectCategory('Men', 'Tshirts');
+      await expect(productPage.catalogHeading).toBeVisible();
+      await expect(productPage.catalogHeading).toContainText(/Men\s*-\s*Tshirts\s*Products/i);
+      expect(await productPage.getProductCardsCount()).toBeGreaterThan(0);
+    }
+  );
+
+  /**
+   * PROD-006 | AE-10
+   * Verify brand filtering from left Brands sidebar.
+   */
+  test(
+    'TC-AE-PROD-006: Filter products by brand in left sidebar @products @P1 @REQ-AE-PROD @AE-10',
+    async () => {
+      await productPage.applyAdBlocker();
+      await expect(productPage.brandsSidebar).toBeVisible();
+
+      // 1. Filter by Polo brand
+      await productPage.selectBrand('Polo');
+      await expect(productPage.catalogHeading).toBeVisible();
+      await expect(productPage.catalogHeading).toContainText(/Brand\s*-\s*Polo\s*Products/i);
+      expect(await productPage.getProductCardsCount()).toBeGreaterThan(0);
+
+      // 2. Switch to H&M brand
+      await productPage.selectBrand('H&M');
+      await expect(productPage.catalogHeading).toBeVisible();
+      await expect(productPage.catalogHeading).toContainText(/Brand\s*-\s*H&M\s*Products/i);
+      expect(await productPage.getProductCardsCount()).toBeGreaterThan(0);
+    }
+  );
+
+  /**
+   * ENG-004 | AE-18
+   * Verify submitting a product review on a product detail page.
+   */
+  test(
+    'TC-AE-ENG-004: Submit product review on product detail page @eng @P1 @REQ-AE-ENG @AE-18',
+    async () => {
+      await productPage.applyAdBlocker();
+      await productPage.viewFirstProduct();
+      await expect(productPage.productInfoContainer).toBeVisible();
+
+      const uniqueEmail = `reviewer_${Date.now()}@example.com`;
+      await productPage.submitProductReview(
+        'QA Reviewer',
+        uniqueEmail,
+        'Automated Level-3 QE review verification: product details and sizing are accurate.'
+      );
+
+      await expect(productPage.reviewSuccessAlert).toBeVisible();
+      await expect(productPage.reviewSuccessAlert).toContainText(/Thank you for your review\./i);
+    }
+  );
 });
