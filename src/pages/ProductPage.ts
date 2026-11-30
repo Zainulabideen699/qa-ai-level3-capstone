@@ -32,6 +32,17 @@ export class ProductPage extends BasePage {
   readonly modalContinueShoppingButton: Locator;
   readonly modalViewCartLink: Locator;
 
+  // Sidebar filtering & product review elements
+  readonly catalogHeading: Locator;
+  readonly categorySidebar: Locator;
+  readonly brandsSidebar: Locator;
+  readonly brandLinks: Locator;
+  readonly reviewNameInput: Locator;
+  readonly reviewEmailInput: Locator;
+  readonly reviewTextArea: Locator;
+  readonly reviewSubmitButton: Locator;
+  readonly reviewSuccessAlert: Locator;
+
   constructor(page: Page) {
     super(page);
 
@@ -88,6 +99,17 @@ export class ProductPage extends BasePage {
     this.modalAddedHeading = page.locator('#cartModal .modal-title');
     this.modalContinueShoppingButton = page.locator('#cartModal button.close-modal');
     this.modalViewCartLink = page.locator('#cartModal a[href="/view_cart"]');
+
+    // Sidebar filtering & review locators
+    this.catalogHeading = page.locator('.features_items h2.title');
+    this.categorySidebar = page.locator('#accordian');
+    this.brandsSidebar = page.locator('.brands_products');
+    this.brandLinks = page.locator('.brands_products .brands-name a');
+    this.reviewNameInput = page.locator('#name');
+    this.reviewEmailInput = page.locator('#email');
+    this.reviewTextArea = page.locator('#review');
+    this.reviewSubmitButton = page.locator('#button-review');
+    this.reviewSuccessAlert = page.locator('#review-section .alert-success');
   }
 
   /**
@@ -229,5 +251,54 @@ export class ProductPage extends BasePage {
    */
   async addToCartFromDetails(): Promise<void> {
     await this.addToCartButton.click();
+  }
+
+  /**
+   * Select a parent category (e.g. 'Women', 'Men', 'Kids') and click one of its subcategories.
+   */
+  async selectCategory(parentCategory: 'Women' | 'Men' | 'Kids', subCategoryName: string): Promise<void> {
+    const toggleLink = this.categorySidebar.locator(`a[href="#${parentCategory}"]`);
+    await toggleLink.scrollIntoViewIfNeeded();
+    await toggleLink.click();
+
+    const subCategoryLink = this.page
+      .locator(`#${parentCategory} a`)
+      .filter({ hasText: new RegExp(`^\\s*${subCategoryName}\\s*$`, 'i') })
+      .first();
+    await subCategoryLink.waitFor({ state: 'visible' });
+    await subCategoryLink.click();
+    await this.page.waitForLoadState('domcontentloaded');
+  }
+
+  /**
+   * Click a brand filter link in the left Brands sidebar.
+   */
+  async selectBrand(brandName: string): Promise<void> {
+    const escaped = brandName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const brandLink = this.brandLinks.filter({ hasText: new RegExp(escaped, 'i') }).first();
+    await brandLink.scrollIntoViewIfNeeded();
+    await brandLink.click();
+    await this.page.waitForLoadState('domcontentloaded');
+  }
+
+  /**
+   * Retrieve all brand names displayed in the Brands sidebar (stripping item count badges).
+   */
+  async getSidebarBrandNames(): Promise<string[]> {
+    const rawItems = await this.brandLinks.allInnerTexts();
+    return rawItems
+      .map(text => text.replace(/\(\d+\)/g, '').trim())
+      .filter(Boolean);
+  }
+
+  /**
+   * Submit a product review on the product details page.
+   */
+  async submitProductReview(name: string, email: string, reviewText: string): Promise<void> {
+    await this.reviewNameInput.scrollIntoViewIfNeeded();
+    await this.reviewNameInput.fill(name);
+    await this.reviewEmailInput.fill(email);
+    await this.reviewTextArea.fill(reviewText);
+    await this.reviewSubmitButton.click();
   }
 }

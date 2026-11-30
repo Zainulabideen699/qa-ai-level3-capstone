@@ -5,14 +5,16 @@ on:
   pull_request:
     branches: [ main, master ]
   schedule:
-    # 17:00 PKT (5:00 PM UTC+5) is 12:00 UTC daily (once per 24 hours)
-    - cron: '0 12 * * *'
+    # 05:00 Asia/Karachi (UTC+5) is 00:00 UTC daily (Pakistan has no DST)
+    - cron: '0 0 * * *'
   workflow_dispatch:
 
 jobs:
   test:
-    timeout-minutes: 60
+    timeout-minutes: 45
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
     - uses: actions/checkout@v4
 
@@ -30,7 +32,7 @@ jobs:
       id: run_tests
       env:
         PW_EXECUTION_ID: gh-${{ github.run_id }}-${{ github.run_attempt }}
-      run: npx playwright test tests/ui tests/api tests/generated
+      run: npx playwright test tests/ui tests/api tests/integration tests/generated
 
     - name: Publish Pipeline Failure Summary & Deterministic RCA
       if: always()
@@ -63,13 +65,16 @@ jobs:
         retention-days: 30
         if-no-files-found: ignore
 
-    - name: Upload RCA Reports
+    - name: Upload RCA & Machine-Readable Reports
       uses: actions/upload-artifact@v4
       if: always()
       continue-on-error: true
       with:
         name: rca-reports
-        path: reports/rca/
+        path: |
+          reports/rca/
+          reports/playwright-results.json
+          reports/junit-results.xml
         retention-days: 30
         if-no-files-found: ignore
 
@@ -190,12 +195,14 @@ jobs:
         const executedAtPkt = new Date(now.getTime() + 5 * 3600000).toISOString().replace('T', ' ').substring(0, 19) + ' PKT';
 
         const modules = [
-          { name: 'User Authentication', icon: '🔐', spec: 'tests/ui/auth.spec.ts', count: 3 },
-          { name: 'Product Catalog & Search', icon: '🛍️', spec: 'tests/ui/product.spec.ts', count: 4 },
+          { name: 'User Authentication & Registration', icon: '🔐', spec: 'tests/ui/auth.spec.ts', count: 4 },
+          { name: 'Product Catalog, Filters & Reviews', icon: '🛍️', spec: 'tests/ui/product.spec.ts', count: 7 },
           { name: 'Cart Management & Calculations', icon: '🛒', spec: 'tests/ui/cart.spec.ts', count: 6 },
+          { name: 'Flagship Checkout, Address & Invoice', icon: '💳', spec: 'tests/ui/checkout.spec.ts', count: 2 },
+          { name: 'Hybrid UI/API Consistency (AE-24)', icon: '🔗', spec: 'tests/integration/integration.spec.ts', count: 2 },
           { name: 'Autonomous Cart Flow (Blue Top)', icon: '👕', spec: 'tests/generated/generated_req_ae_cart_blue_top.spec.ts', count: 3 },
           { name: 'Autonomous Newsletter Subscription', icon: '📧', spec: 'tests/generated/generated_req_ae_sub_001.spec.ts', count: 3 },
-          { name: 'Backend REST APIs', icon: '⚡', spec: 'tests/api/api.spec.ts', count: 6 },
+          { name: 'Backend REST APIs (20+ Assertions)', icon: '⚡', spec: 'tests/api/api.spec.ts', count: 6 },
         ];
 
         const modulesHtml = modules.map(m => \`
@@ -432,7 +439,7 @@ jobs:
               <!-- Functional Area Breakdown Table -->
               <div style=\"margin-bottom: 24px;\">
                 <div style=\"color: #f8fafc; font-size: 14px; font-weight: 700; margin-bottom: 10px;\">
-                  Functional Module Test Suite (25 Tests)
+                  Functional Module Test Suite (\${totalNum} Tests across 6 UI/Integration Areas + REST APIs)
                 </div>
                 <div style=\"background: #1e293b; border: 1px solid #334155; border-radius: 8px; overflow: hidden;\">
                   <table style=\"width: 100%; border-collapse: collapse; text-align: left;\">

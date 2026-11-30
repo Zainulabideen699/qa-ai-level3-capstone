@@ -1,23 +1,28 @@
 import { defineConfig, devices } from '@playwright/test';
+import { envConfig } from './config/environment';
 
 export default defineConfig({
   testDir: './tests',
   fullyParallel: true,
-  forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 2 : 0,
-  workers: process.env.CI ? 1 : undefined,
-  reporter: process.env.CI
+  forbidOnly: envConfig.isCi,
+  retries: envConfig.isCi ? envConfig.ciRetries : 0,
+  workers: envConfig.isCi ? envConfig.maxCiWorkers : undefined,
+  reporter: envConfig.isCi
     ? [
         ['list'],
         ['html'],
+        ['json', { outputFile: 'reports/playwright-results.json' }],
+        ['junit', { outputFile: 'reports/junit-results.xml' }],
         ['./tools/rca/rcaReporter.ts'],
       ]
     : [
         ['html'],
+        ['json', { outputFile: 'reports/playwright-results.json' }],
+        ['junit', { outputFile: 'reports/junit-results.xml' }],
         ['./tools/rca/rcaReporter.ts'],
       ],
   use: {
-    baseURL: 'https://automationexercise.com',
+    baseURL: envConfig.baseUrl,
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
     trace: 'retain-on-failure',
