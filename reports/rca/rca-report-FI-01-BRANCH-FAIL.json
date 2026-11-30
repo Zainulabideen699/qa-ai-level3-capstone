@@ -1,0 +1,87 @@
+{
+  "schemaVersion": "1.0.0",
+  "executionId": "FI-01-BRANCH-FAIL",
+  "generatedAt": "2026-11-30T11:52:57.339Z",
+  "runSummary": {
+    "totalTests": 1,
+    "passed": 0,
+    "failed": 1,
+    "skipped": 0,
+    "flaky": 0,
+    "durationMs": 4914,
+    "status": "failed"
+  },
+  "failures": [
+    {
+      "testId": "TC-AE-AUTH-003",
+      "testTitle": "TC-AE-AUTH-003: Attempt login with incorrect email and password",
+      "fullTitle": " > Google Chrome > ui\\auth.spec.ts > Authentication Tests - System Under Test: Automation Exercise > TC-AE-AUTH-003: Attempt login with incorrect email and password",
+      "testSourceLocation": {
+        "file": "D:/Playwright/qa-ai-level3/tests/ui/auth.spec.ts",
+        "line": 97,
+        "column": 3
+      },
+      "failureLocation": {
+        "file": "D:/Playwright/qa-ai-level3/tests/ui/auth.spec.ts",
+        "line": 108,
+        "column": 67
+      },
+      "retry": 0,
+      "durationMs": 3480,
+      "status": "failed",
+      "finalOutcome": "failed",
+      "businessSeverity": "MEDIUM",
+      "alternatives": [
+        "Recent POM refactor regression",
+        "Unexpected DOM structure change"
+      ],
+      "validation": "Inspect failing line syntax and re-run isolated spec after applying minimal local patch.",
+      "originalError": {
+        "message": "Error: locator.click: Unexpected token \"\" while parsing css selector \"button[data-qa='login-button'\". Did you mean to CSS.escape it?\nCall log:\n\u001b[2m  - waiting for button[data-qa='login-button'\u001b[22m\n",
+        "stack": "Error: locator.click: Unexpected token \"\" while parsing css selector \"button[data-qa='login-button'\". Did you mean to CSS.escape it?\nCall log:\n\u001b[2m  - waiting for button[data-qa='login-button'\u001b[22m\n\n    at D:\\Playwright\\qa-ai-level3\\tests\\ui\\auth.spec.ts:108:67"
+      },
+      "artifactPaths": {
+        "screenshot": "D:\\Playwright\\qa-ai-level3\\test-results\\ui-auth-Authentication-Tes-e4b9b-ncorrect-email-and-password-Google-Chrome\\test-failed-1.png",
+        "video": "D:\\Playwright\\qa-ai-level3\\test-results\\ui-auth-Authentication-Tes-e4b9b-ncorrect-email-and-password-Google-Chrome\\video.webm",
+        "trace": "D:\\Playwright\\qa-ai-level3\\test-results\\ui-auth-Authentication-Tes-e4b9b-ncorrect-email-and-password-Google-Chrome\\trace.zip"
+      },
+      "rca": {
+        "testId": "TC-AE-AUTH-003",
+        "category": "TEST_SCRIPT_DEFECT",
+        "confidence": 0.95,
+        "classificationSource": "DETERMINISTIC",
+        "explanation": "Test automation script contains an invalid, malformed, or unparseable locator/selector syntax (e.g. unclosed bracket, bad pseudo-selector, unknown selector engine, or invalid XPath).",
+        "evidence": {
+          "matchedRule": "RULE_P7_INVALID_SELECTOR_SYNTAX",
+          "matchedPattern": "Unexpected token .* while parsing (?:css )?selector|Unknown engine .* while parsing selector|is not a valid (?:CSS )?selector|is not a valid XPath expression|Invalid selector:",
+          "matchedSnippet": "<untrusted_content source=\"matched_snippet\">\nUnexpected token \"\" while parsing css selector\n</untrusted_content>",
+          "failingLine": "D:/Playwright/qa-ai-level3/tests/ui/auth.spec.ts:108",
+          "failingAction": "<untrusted_content source=\"failing_action\">\nlocator.click\n</untrusted_content>",
+          "errorMessage": "<untrusted_content source=\"error_message\">\nError: locator.click: Unexpected token \"\" while parsing css selector \"button[data-qa='login-button'\". Did you mean to CSS.escape it?\nCall log:\n[2m  - waiting for button[data-qa='login-button'[22m\n\n</untrusted_content>",
+          "stackSnippet": "<untrusted_content source=\"stack_snippet\">\nError: locator.click: Unexpected token \"\" while parsing css selector \"button[data-qa='login-button'\". Did you mean to CSS.escape it?\nCall log:\n[2m  - waiting for button[data-qa='login-button'[22m\n\n    at D:\\Playwright\\qa-ai-level3\\tests\\ui\\auth.spec.ts:108:67\n</untrusted_content>",
+          "artifacts": {
+            "screenshot": "<untrusted_content source=\"artifact_screenshot\">\nD:\\Playwright\\qa-ai-level3\\test-results\\ui-auth-Authentication-Tes-e4b9b-ncorrect-email-and-password-Google-Chrome\\test-failed-1.png\n</untrusted_content>",
+            "trace": "<untrusted_content source=\"artifact_trace\">\nD:\\Playwright\\qa-ai-level3\\test-results\\ui-auth-Authentication-Tes-e4b9b-ncorrect-email-and-password-Google-Chrome\\trace.zip\n</untrusted_content>",
+            "video": "<untrusted_content source=\"artifact_video\">\nD:\\Playwright\\qa-ai-level3\\test-results\\ui-auth-Authentication-Tes-e4b9b-ncorrect-email-and-password-Google-Chrome\\video.webm\n</untrusted_content>"
+          }
+        },
+        "recommendedAction": "Fix selector syntax in test script or Page Object; verify locator conforms to CSS/Playwright selector grammar.",
+        "requiresHumanApproval": false,
+        "timestamp": "2026-11-30T11:52:57.339Z"
+      },
+      "attempts": [
+        {
+          "retry": 0,
+          "errorMessage": "Error: locator.click: Unexpected token \"\" while parsing css selector \"button[data-qa='login-button'\". Did you mean to CSS.escape it?\nCall log:\n\u001b[2m  - waiting for button[data-qa='login-button'\u001b[22m\n",
+          "durationMs": 3480,
+          "timestamp": "2026-11-30T11:52:57.078Z",
+          "artifactPaths": {
+            "screenshot": "D:\\Playwright\\qa-ai-level3\\test-results\\ui-auth-Authentication-Tes-e4b9b-ncorrect-email-and-password-Google-Chrome\\test-failed-1.png",
+            "video": "D:\\Playwright\\qa-ai-level3\\test-results\\ui-auth-Authentication-Tes-e4b9b-ncorrect-email-and-password-Google-Chrome\\video.webm",
+            "trace": "D:\\Playwright\\qa-ai-level3\\test-results\\ui-auth-Authentication-Tes-e4b9b-ncorrect-email-and-password-Google-Chrome\\trace.zip"
+          }
+        }
+      ]
+    }
+  ]
+}

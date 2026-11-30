@@ -140,6 +140,7 @@ When no API keys are provided, `ProviderFactory` automatically activates `ModelF
 - [docs/test-scenarios.md](docs/test-scenarios.md) — Detailed 24-scenario test design catalogue
 - [docs/architecture.md](docs/architecture.md) — Multi-agent architecture, contracts, and state machine
 - [docs/ai-artifacts.md](docs/ai-artifacts.md) — AI skills, governance pack, and 5 documented human interventions (`docs/ai-artifacts.pdf`)
+- [docs/fault-injection-evidence.md](docs/fault-injection-evidence.md) — Controlled fault-injection exercises (`FI-01`, `FI-02`), before/after commit IDs, Agent 5 repair proposals, and genuine non-product failure triage
 - [docs/security.md](docs/security.md) — Prompt-injection defenses and data redaction policy
 - [reports/quality-summary.md](reports/quality-summary.md) — Executive quality scorecard and 3-run repeatability evidence
 - [HANDOVER.md](HANDOVER.md) — Detailed technical handover documentation
