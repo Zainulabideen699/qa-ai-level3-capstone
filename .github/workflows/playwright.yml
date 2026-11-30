@@ -38,6 +38,7 @@ jobs:
       env:
         PW_EXECUTION_ID: gh-${{ github.run_id }}-${{ github.run_attempt }}
         TEST_OUTCOME: ${{ steps.run_tests.outcome }}
+        ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
       run: npx tsx tools/ci/pipelineFailureSummary.ts

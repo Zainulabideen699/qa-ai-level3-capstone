@@ -27,13 +27,13 @@ import { RequirementInput } from '../../src/agents/types';
  *   --approve            Legacy shortcut: approves Gate 1 (Test Design). Execution pauses at Gate 2.
  *   --skip-execution     Do not execute tests even if Gate 2 is approved.
  *   --headed             Run browser tests in headed mode.
- *   --provider <p>       'gemini' | 'openai' | 'fallback' (defaults to environment discovery).
+ *   --provider <p>       'claude' | 'gemini' | 'openai' | 'fallback' (defaults to environment discovery).
  *   --req <file.json>    Path to JSON requirement input file.
  */
 async function main() {
   const args = process.argv.slice(2);
 
-  let providerOption: 'gemini' | 'openai' | 'fallback' | undefined = undefined;
+  let providerOption: 'claude' | 'anthropic' | 'gemini' | 'openai' | 'fallback' | undefined = undefined;
   let approveGate1 = false;
   let approveGate2 = false;
   let approveAll = false;
@@ -180,7 +180,7 @@ Options:
   --approve           Legacy shortcut: approves Gate 1. Execution remains paused for review.
   --skip-execution    Generate code and write reports without running tests.
   --headed            Run Playwright in headed mode.
-  --provider <name>   'gemini' | 'openai' | 'fallback'.
+  --provider <name>   'claude' | 'gemini' | 'openai' | 'fallback'.
   --req <file.json>   Path to custom requirement JSON file.
   -h, --help          Show this help text.
 `);

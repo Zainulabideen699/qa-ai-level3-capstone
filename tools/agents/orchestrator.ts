@@ -27,7 +27,7 @@ import {
 import type { RcaRunReport } from '../rca/rcaReporter';
 
 export interface OrchestratorOptions {
-  provider?: 'gemini' | 'openai' | 'fallback';
+  provider?: 'claude' | 'anthropic' | 'gemini' | 'openai' | 'fallback';
   autoApproveGate1?: boolean;
   autoApproveGate2?: boolean;
   autoApproveAll?: boolean;
