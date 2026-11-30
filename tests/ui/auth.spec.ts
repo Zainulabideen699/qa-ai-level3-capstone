@@ -104,8 +104,7 @@ test.describe('Authentication Tests - System Under Test: Automation Exercise', (
     await loginPage.goto();
     await expect(loginPage.loginFormHeading).toBeVisible();
 
-    // 2. FI-01 CONTROLLED SCRIPT FAULT (dedicated branch): intentionally malformed selector syntax
-    await loginPage.page.locator("button[data-qa='login-button'").click();
+    // 2. Attempt login with non-existent credentials
     await loginPage.login(invalidEmail, invalidPassword);
 
     // 3. Assert error message is displayed and session is not initiated
