@@ -52,7 +52,7 @@ test.describe('Authentication Tests - System Under Test: Automation Exercise', (
 
   test('TC-AE-AUTH-003: Attempt login with incorrect email and password', {
     tag: ['@auth', '@negative', '@REQ-AE-AUTH'],
-  }, async ({ page }) => {
+  }, async () => {
     const invalidEmail = `invalid_user_${Date.now()}@example.com`;
     const invalidPassword = 'WrongPassword999!';
 
@@ -62,9 +62,6 @@ test.describe('Authentication Tests - System Under Test: Automation Exercise', (
 
     // 2. Attempt login with non-existent credentials
     await loginPage.login(invalidEmail, invalidPassword);
-
-    // TEMPORARY DEMO FAILURE: Trigger one controlled failure to verify zero-download pipeline summary & email
-    await page.locator('button[data-qa="login-error-banner-demo-missing"]').waitFor({ state: 'visible', timeout: 3000 });
 
     // 3. Assert error message is displayed and session is not initiated
     await expect(loginPage.loginErrorMessage).toBeVisible();
