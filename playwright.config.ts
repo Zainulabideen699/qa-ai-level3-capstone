@@ -6,10 +6,16 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   workers: process.env.CI ? 1 : undefined,
-  reporter: [
-    ['html'],
-    ['./tools/rca/rcaReporter.ts'],
-  ],
+  reporter: process.env.CI
+    ? [
+        ['list'],
+        ['html'],
+        ['./tools/rca/rcaReporter.ts'],
+      ]
+    : [
+        ['html'],
+        ['./tools/rca/rcaReporter.ts'],
+      ],
   use: {
     baseURL: 'https://automationexercise.com',
     screenshot: 'only-on-failure',

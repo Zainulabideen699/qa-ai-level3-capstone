@@ -5,9 +5,7 @@ on:
   pull_request:
     branches: [ main, master ]
   schedule:
-    # 05:00 PKT (UTC+5) is 00:00 UTC daily
-    - cron: '0 0 * * *'
-    # 17:00 PKT (UTC+5) is 12:00 UTC daily
+    # 17:00 PKT (5:00 PM UTC+5) is 12:00 UTC daily (once per 24 hours)
     - cron: '0 12 * * *'
   workflow_dispatch:
 
@@ -30,73 +28,19 @@ jobs:
 
     - name: Run Playwright tests
       id: run_tests
+      env:
+        PW_EXECUTION_ID: gh-${{ github.run_id }}-${{ github.run_attempt }}
       run: npx playwright test tests/ui tests/api tests/generated
 
-    - name: Failure Collection and Deterministic RCA
+    - name: Publish Pipeline Failure Summary & Deterministic RCA
       if: always()
       continue-on-error: true
       env:
+        PW_EXECUTION_ID: gh-${{ github.run_id }}-${{ github.run_attempt }}
+        TEST_OUTCOME: ${{ steps.run_tests.outcome }}
         GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-      run: |
-        npx tsx -e "
-        import fs from 'fs';
-        import path from 'path';
-        import { RcaAgent } from './tools/agents/rcaAgent';
-        import { ProviderFactory } from './src/agents/providers/providerFactory';
-
-        async function runRca() {
-          try {
-            const rcaDir = path.resolve(process.cwd(), 'reports', 'rca');
-            if (!fs.existsSync(rcaDir)) {
-              console.log('[RCA Collector] No reports/rca directory found. Skipping RCA gracefully.');
-              return;
-            }
-
-            const files = fs.readdirSync(rcaDir)
-              .filter(f => f.startsWith('rca-report-') && f.endsWith('.json'))
-              .map(f => path.join(rcaDir, f));
-
-            if (files.length === 0) {
-              console.log('[RCA Collector] No RCA JSON reports found. Skipping RCA gracefully.');
-              return;
-            }
-
-            files.sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs);
-            const latest = files[0];
-            console.log(\`[RCA Collector] Ingesting latest RCA report: \${path.basename(latest)}\`);
-
-            const report = JSON.parse(fs.readFileSync(latest, 'utf8'));
-            const failures = report.failures || [];
-            const flaky = report.flaky || [];
-
-            console.log(\`[RCA Collector] Summary: \${report.runSummary?.totalTests ?? 0} total, \${report.runSummary?.passed ?? 0} passed, \${failures.length} failed, \${flaky.length} flaky.\`);
-
-            if (failures.length === 0 && flaky.length === 0) {
-              console.log('[RCA Collector] All tests passed cleanly. No failure diagnosis required.');
-              return;
-            }
-
-            const provider = ProviderFactory.createProvider();
-            console.log(\`[RCA Collector] Diagnostic Provider: \${provider.metadata.name} (\${provider.metadata.executionMode})\`);
-
-            const agent = new RcaAgent(provider);
-            const analysis = await agent.analyzeReport(report);
-            console.log(\`[RCA Collector] RCA Analysis completed for \${analysis.totalFailuresAnalyzed} failure(s):\`);
-
-            for (const item of analysis.analyses) {
-              console.log(\`  - [\${item.category}] \${item.testId}: \${item.explanation.slice(0, 120)}...\`);
-            }
-          } catch (err) {
-            console.warn('[RCA Collector] Non-fatal diagnostic warning:', err && err.message ? err.message : err);
-          }
-        }
-
-        runRca().catch(err => {
-          console.warn('[RCA Collector] Non-fatal top-level warning:', err);
-          process.exit(0);
-        });
-        "
+      run: npx tsx tools/ci/pipelineFailureSummary.ts
 
     - name: Upload Playwright HTML Report
       uses: actions/upload-artifact@v4
@@ -133,6 +77,7 @@ jobs:
       env:
         RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
         MAIL_TO: ${{ secrets.MAIL_TO }}
+        PW_EXECUTION_ID: gh-${{ github.run_id }}-${{ github.run_attempt }}
         TEST_OUTCOME: ${{ steps.run_tests.outcome }}
         JOB_STATUS: ${{ job.status }}
       run: |
@@ -142,6 +87,7 @@ jobs:
 
         const apiKey = process.env.RESEND_API_KEY;
         const mailTo = process.env.MAIL_TO;
+        const executionId = process.env.PW_EXECUTION_ID || '';
         const testOutcome = (process.env.TEST_OUTCOME || '').toLowerCase();
 
         if (!apiKey || !mailTo) {
@@ -163,12 +109,24 @@ jobs:
         try {
           const rcaDir = path.resolve(process.cwd(), 'reports', 'rca');
           if (fs.existsSync(rcaDir)) {
-            const files = fs.readdirSync(rcaDir)
-              .filter(f => f.startsWith('rca-report-') && f.endsWith('.json'))
-              .map(f => path.join(rcaDir, f));
-            if (files.length > 0) {
-              files.sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs);
-              const rca = JSON.parse(fs.readFileSync(files[0], 'utf8'));
+            let targetFile = null;
+            if (executionId) {
+              const exact = path.join(rcaDir, \`rca-report-\${executionId}.json\`);
+              if (fs.existsSync(exact)) {
+                targetFile = exact;
+              }
+            }
+            if (!targetFile && !executionId) {
+              const files = fs.readdirSync(rcaDir)
+                .filter(f => f.startsWith('rca-report-') && f.endsWith('.json'))
+                .map(f => path.join(rcaDir, f));
+              if (files.length > 0) {
+                files.sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs);
+                targetFile = files[0];
+              }
+            }
+            if (targetFile) {
+              const rca = JSON.parse(fs.readFileSync(targetFile, 'utf8'));
               if (rca && rca.runSummary) {
                 metrics.total = rca.runSummary.totalTests ?? 25;
                 metrics.passed = rca.runSummary.passed ?? 25;
@@ -224,7 +182,8 @@ jobs:
         const branch = process.env.GITHUB_REF_NAME || '';
         const commit = (process.env.GITHUB_SHA || '').substring(0, 7);
         const serverUrl = process.env.GITHUB_SERVER_URL || 'https://github.com';
-        const artifactsUrl = \`\${serverUrl}/\${repo}/actions/runs/\${runId}#artifacts\`;
+        const runSummaryUrl = \`\${serverUrl}/\${repo}/actions/runs/\${runId}\`;
+        const escHtml = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
         const now = new Date();
         const executedAtPkt = new Date(now.getTime() + 5 * 3600000).toISOString().replace('T', ' ').substring(0, 19) + ' PKT';
@@ -255,17 +214,17 @@ jobs:
 
         let findingsHtml = '';
         if (failuresList.length > 0) {
-          const failureRows = failuresList.slice(0, 5).map(f => {
-            const cleanError = (f.originalError?.message || 'Error occurred')
+          const failureRows = failuresList.slice(0, 20).map(f => {
+            const rawError = (f.originalError?.message || 'Error occurred')
               .replace(/[\\u001b\\u009b][[()#;?]*(?:[0-9]{1,4}(?:;[0-9]{0,4})*)?[0-9A-ORZcf-nqry=><]/g, '')
-              .replace(/<[^>]*>/g, '')
-              .slice(0, 120);
+              .trim();
+            const cleanError = escHtml(rawError.slice(0, 180)) + (rawError.length > 180 ? '...' : '');
             return \`
               <tr style=\"border-bottom: 1px solid #334155;\">
-                <td style=\"padding: 10px 12px; font-family: monospace; font-size: 12px; font-weight: bold; color: #f87171;\">\${f.testId || 'UNKNOWN'}</td>
-                <td style=\"padding: 10px 12px; font-size: 12px; color: #cbd5e1;\">\${f.testTitle || ''}</td>
-                <td style=\"padding: 10px 12px; font-size: 11px; color: #f59e0b; font-weight: 600;\">\${f.rca?.category || 'UNKNOWN'}</td>
-                <td style=\"padding: 10px 12px; font-size: 11px; color: #94a3b8; font-family: monospace;\">\${cleanError}...</td>
+                <td style=\"padding: 10px 12px; font-family: monospace; font-size: 12px; font-weight: bold; color: #f87171;\">\${escHtml(f.testId || 'UNKNOWN')}</td>
+                <td style=\"padding: 10px 12px; font-size: 12px; color: #cbd5e1;\">\${escHtml(f.testTitle || '')}</td>
+                <td style=\"padding: 10px 12px; font-size: 11px; color: #f59e0b; font-weight: 600;\">\${escHtml(f.rca?.category || 'UNKNOWN')}</td>
+                <td style=\"padding: 10px 12px; font-size: 11px; color: #94a3b8; font-family: monospace;\">\${cleanError}</td>
               </tr>
             \`;
           }).join('');
@@ -495,16 +454,16 @@ jobs:
 
               <!-- CTA Button -->
               <div style=\"margin: 28px 0 16px 0; text-align: center;\">
-                <a href=\"\${artifactsUrl}\" style=\"display: inline-block; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #ffffff; padding: 13px 28px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 14px; letter-spacing: 0.3px; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);\">
-                  View Secure Test Reports in GitHub Actions
+                <a href=\"\${runSummaryUrl}\" style=\"display: inline-block; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #ffffff; padding: 13px 28px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 14px; letter-spacing: 0.3px; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);\">
+                  View Failure Details &amp; Pipeline Summary in GitHub Actions
                 </a>
               </div>
 
-              <!-- Private Repo Instructions Notice -->
+              <!-- Pipeline Summary Notice -->
               <div style=\"background-color: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 14px 16px; margin-top: 20px; font-size: 12px; color: #94a3b8; line-height: 1.5;\">
-                <strong style=\"color: #f8fafc;\">Access & Download Instructions:</strong>
+                <strong style=\"color: #f8fafc;\">Zero-Download Pipeline Failure Inspection:</strong>
                 <div style=\"margin-top: 4px;\">
-                  GitHub sign-in is required to access private repository artifacts. On the GitHub run page, scroll to <strong>Artifacts</strong> to download <code>playwright-report.zip</code>, extract locally, and view the full interactive report in your browser.
+                  The complete list of failed test cases, full error messages, stack traces, and RCA diagnostics are rendered directly on the GitHub Actions run <strong>Summary</strong> page — no download required. Interactive HTML reports and traces also remain available under <strong>Artifacts</strong>.
                 </div>
               </div>
 
