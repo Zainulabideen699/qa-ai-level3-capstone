@@ -1,0 +1,33 @@
+{
+  "executionId": "FI-02-BRANCH-FAIL",
+  "timestamp": "2026-11-30T11:54:36.589Z",
+  "totalProposals": 1,
+  "proposals": [
+    {
+      "proposalId": "PROP-FI-02-BRANCH-FAIL-01",
+      "testId": "TC-FI-NETWORK-001",
+      "executionId": "FI-02-BRANCH-FAIL",
+      "rcaCategory": "ENVIRONMENT_OR_NETWORK",
+      "confidence": 0.95,
+      "problemSummary": "Network transport interruption, connection drop, DNS resolution failure, or server queue overload (RULE_P2_ENVIRONMENT_OR_NETWORK).",
+      "targetType": "INFRASTRUCTURE",
+      "suggestedFiles": [],
+      "recommendedAction": "Verify network connectivity, proxy routing, and SUT host reachability. Rerun the test once infrastructure stabilizes. Do NOT modify test code or application code.",
+      "riskLevel": "LOW",
+      "requiresHumanApproval": false,
+      "rationale": "The failure is caused by transient network or infrastructure instability. Test code and application source code are correct and must not be altered.",
+      "status": "NO_ACTION",
+      "supportingEvidence": [
+        "Matched rule: RULE_P2_ENVIRONMENT_OR_NETWORK",
+        "Host address",
+        "<untrusted_content source=\"error_message\">\nError: page.goto: net::ERR_CONNECTION_RESET at https://automationexercise.com/fi02-network-probe\nCall log:\n[2m  - navigating to \"https://automationexercise.c"
+      ],
+      "source": "DETERMINISTIC_HEURISTIC"
+    }
+  ],
+  "metadata": {
+    "executionMode": "DETERMINISTIC_FALLBACK",
+    "provider": "Model-Free Quality Engineering Fallback Engine",
+    "model": "deterministic-qe-rules-v1"
+  }
+}
