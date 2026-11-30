@@ -102,8 +102,8 @@ jobs:
         }
 
         let metrics = {
-          total: 25,
-          passed: 25,
+          total: 33,
+          passed: 33,
           failed: 0,
           flaky: 0,
           skipped: 0,
@@ -134,8 +134,8 @@ jobs:
             if (targetFile) {
               const rca = JSON.parse(fs.readFileSync(targetFile, 'utf8'));
               if (rca && rca.runSummary) {
-                metrics.total = rca.runSummary.totalTests ?? 25;
-                metrics.passed = rca.runSummary.passed ?? 25;
+                metrics.total = rca.runSummary.totalTests ?? 33;
+                metrics.passed = rca.runSummary.passed ?? 33;
                 metrics.failed = rca.runSummary.failed ?? 0;
                 metrics.flaky = rca.runSummary.flaky ?? 0;
                 metrics.skipped = rca.runSummary.skipped ?? 0;
@@ -152,8 +152,8 @@ jobs:
           console.warn('Could not parse RCA run summary for email metrics:', e.message);
         }
 
-        const totalNum = typeof metrics.total === 'number' ? metrics.total : parseInt(metrics.total, 10) || 25;
-        const passedNum = typeof metrics.passed === 'number' ? metrics.passed : parseInt(metrics.passed, 10) || 25;
+        const totalNum = typeof metrics.total === 'number' ? metrics.total : parseInt(metrics.total, 10) || 33;
+        const passedNum = typeof metrics.passed === 'number' ? metrics.passed : parseInt(metrics.passed, 10) || 33;
         const failedNum = typeof metrics.failed === 'number' ? metrics.failed : parseInt(metrics.failed, 10) || 0;
         const flakyNum = typeof metrics.flaky === 'number' ? metrics.flaky : parseInt(metrics.flaky, 10) || 0;
 

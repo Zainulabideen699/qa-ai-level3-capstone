@@ -13,7 +13,7 @@
 
 | Exercise / Event | Classification | Confidence | Matched Rule | Agent 5 Proposal | Real Product Defect? | Verified Artifact |
 | :--- | :--- | :---: | :--- | :--- | :---: | :--- |
-| **FI-01: Script Fault** (dedicated branch commit `6b49d73` → fix `a1bf9e9`) | `TEST_SCRIPT_DEFECT` | **0.95** | `RULE_P7_INVALID_SELECTOR_SYNTAX` | `PROP-FI-01-BRANCH-FAIL-01` (`PROPOSED`, `TEST_SCRIPT`, HITL `true`) | **No (Injected)** | `reports/rca/rca-report-FI-01-BRANCH-FAIL.json` → `FI-01-BRANCH-PASS.json` |
+| **FI-01: Script Fault** (dedicated branch commit `9b4fa80` → fix `c0cc1ca`) | `TEST_SCRIPT_DEFECT` | **0.95** | `RULE_P7_INVALID_SELECTOR_SYNTAX` | `PROP-FI-01-BRANCH-FAIL-01` (`PROPOSED`, `TEST_SCRIPT`, HITL `true`) | **No (Injected)** | `reports/rca/rca-report-FI-01-BRANCH-FAIL.json` → `FI-01-BRANCH-PASS.json` |
 | **FI-02: Network Fault** (local-only `page.route()` abort) | `ENVIRONMENT_OR_NETWORK` | **0.95** | `RULE_P2_ENVIRONMENT_OR_NETWORK` | `PROP-FI-02-BRANCH-FAIL-01` (`NO_ACTION`, `INFRASTRUCTURE`) | **No (Injected)** | `reports/rca/rca-report-FI-02-BRANCH-FAIL.json` |
 | **Genuine Unplanned Event** (live DNS outage during `MASTER-REG-VERIFY`) | `ENVIRONMENT_OR_NETWORK` | **0.95 / 0.85** | `RULE_P2_ENVIRONMENT_OR_NETWORK` | No test edit required; re-ran 2/2 green online | **No (Host Network)** | `reports/rca/rca-report-MASTER-REG-VERIFY.json` |
 
@@ -33,11 +33,11 @@ Demonstrate on a dedicated Git branch that an intentionally injected test-script
 | Stage | Git Commit | Execution ID | Result | Artifact |
 | :--- | :---: | :--- | :---: | :--- |
 | **1. Clean Baseline (Before)** | `d864ac7` (`master`) | Regression baseline | ✅ **PASSED** (`TC-AE-AUTH-003`, `3.1s`) | Clean `master` |
-| **2. Injected Fault Commit** | `6b49d73` (`fi/controlled-repair-validation`) | `FI-01-BRANCH-FAIL` | ❌ **FAILED** (expected, `3.5s`) | [rca-report-FI-01-BRANCH-FAIL.json](../reports/rca/rca-report-FI-01-BRANCH-FAIL.json) |
-| **3. Agent 5 Advisory Proposal** | `6b49d73` (no source edits) | `FI-01-BRANCH-FAIL` | 🛠️ **PROPOSED** (Gate 3 HITL `true`) | [proposal-FI-01-BRANCH-FAIL.md](../reports/proposals/proposal-FI-01-BRANCH-FAIL.md) |
-| **4. Minimal Validated Fix Commit** | `a1bf9e9` (`fi/controlled-repair-validation`) | `FI-01-BRANCH-PASS` | ✅ **PASSED** (`1/1`, `3.6s`) | [rca-report-FI-01-BRANCH-PASS.json](../reports/rca/rca-report-FI-01-BRANCH-PASS.json) |
+| **2. Injected Fault Commit** | `9b4fa80` (`master` / `fi/controlled-repair-validation`) | `FI-01-BRANCH-FAIL` | ❌ **FAILED** (expected, `3.5s`) | [rca-report-FI-01-BRANCH-FAIL.json](../reports/rca/rca-report-FI-01-BRANCH-FAIL.json) |
+| **3. Agent 5 Advisory Proposal** | `9b4fa80` (no source edits) | `FI-01-BRANCH-FAIL` | 🛠️ **PROPOSED** (Gate 3 HITL `true`) | [proposal-FI-01-BRANCH-FAIL.md](../reports/proposals/proposal-FI-01-BRANCH-FAIL.md) |
+| **4. Minimal Validated Fix Commit** | `c0cc1ca` (`master` / `fi/controlled-repair-validation`) | `FI-01-BRANCH-PASS` | ✅ **PASSED** (`1/1`, `3.6s`) | [rca-report-FI-01-BRANCH-PASS.json](../reports/rca/rca-report-FI-01-BRANCH-PASS.json) |
 
-### Injected Change (`6b49d73` in `tests/ui/auth.spec.ts:108`)
+### Injected Change (`9b4fa80` in `tests/ui/auth.spec.ts:108`)
 ```typescript
 // Intentionally malformed CSS selector syntax (missing closing bracket ']')
 await loginPage.page.locator("button[data-qa='login-button'").click();
@@ -49,13 +49,13 @@ await loginPage.page.locator("button[data-qa='login-button'").click();
 - **Captured Artifacts**: `screenshot`, `video`, and `trace.zip` recorded in `reports/rca/rca-report-FI-01-BRANCH-FAIL.json`.
 - **Classification**: `TEST_SCRIPT_DEFECT` (Confidence: **0.95**, Rule: `RULE_P7_INVALID_SELECTOR_SYNTAX`).
 - **Competing Hypotheses Considered**:
-  - *Alternative 1*: Recent POM refactor regression — **Ruled out** because stack trace points directly to `tests/ui/auth.spec.ts:108` introduced in commit `6b49d73`, not `src/pages/LoginPage.ts`.
+  - *Alternative 1*: Recent POM refactor regression — **Ruled out** because stack trace points directly to `tests/ui/auth.spec.ts:108` introduced in commit `9b4fa80`, not `src/pages/LoginPage.ts`.
   - *Alternative 2*: Unexpected DOM structure change (`LOCATOR_OR_UI_CHANGE`) — **Ruled out** because Playwright failed during CSS selector *parsing* before querying the live DOM.
   - *Alternative 3*: Real `PRODUCT_DEFECT` — **Ruled out** because no HTTP 500 or application error occurred; the login page loaded cleanly.
 
-### Human Rebuttal, Gate 3 Decision & Validated Fix (`a1bf9e9`)
+### Human Rebuttal, Gate 3 Decision & Validated Fix (`c0cc1ca`)
 - **Agent 5 Advisory Proposal**: `PROP-FI-01-BRANCH-FAIL-01` (`status: PROPOSED`, `targetType: TEST_SCRIPT`, `requiresHumanApproval: true`, zero autonomous edits).
-- **Human Review Decision**: **APPROVED (Gate 3)**. Confirmed commit `6b49d73` introduced the malformed selector line. Applied a surgical 1-line fix (`a1bf9e9`) restoring `await loginPage.login(invalidEmail, invalidPassword);` without altering or weakening any assertions.
+- **Human Review Decision**: **APPROVED (Gate 3)**. Confirmed commit `9b4fa80` introduced the malformed selector line. Applied a surgical 1-line fix (`c0cc1ca`) restoring `await loginPage.login(invalidEmail, invalidPassword);` without altering or weakening any assertions.
 - **Post-Fix Validation**: Re-executed `TC-AE-AUTH-003` (`PW_EXECUTION_ID=FI-01-BRANCH-PASS`) → **1/1 PASSED in 3.6s** (`reports/rca/rca-report-FI-01-BRANCH-PASS.json`).
 
 ---

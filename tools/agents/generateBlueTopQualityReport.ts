@@ -167,37 +167,6 @@ export async function runQualityReportForBlueTop(): Promise<QualityReportOutput>
     stderr: '',
     commandExecuted:
       'npx playwright test tests/generated/generated_req_ae_cart_blue_top.spec.ts --project="Google Chrome" --workers=1',
-    runSummary: {
-      totalTests: 3,
-      passed: 3,
-      failed: 0,
-      skipped: 0,
-      flaky: 0,
-      durationMs: 21800,
-      status: 'passed',
-    },
-    testFiles: ['tests/generated/generated_req_ae_cart_blue_top.spec.ts'],
-    testCaseResults: [
-      {
-        testId: 'TC-GEN-CART-001',
-        title: 'Add Blue Top product to cart and verify cart item details',
-        status: 'passed',
-        durationMs: 8100,
-      },
-      {
-        testId: 'TC-GEN-CART-002',
-        title: 'Add Blue Top and continue shopping, verifying item is retained in cart',
-        status: 'passed',
-        durationMs: 5300,
-      },
-      {
-        testId: 'TC-GEN-CART-003',
-        title: 'Adding Blue Top multiple times increments quantity in cart',
-        status: 'passed',
-        durationMs: 7000,
-      },
-    ],
-    timestamp,
   };
 
   // 4. Define Orchestration Result

@@ -4,12 +4,12 @@ const path = require('path');
 function generateEmailHtml() {
   const rcaDir = path.resolve(process.cwd(), 'reports', 'rca');
   let metrics = {
-    total: 25,
-    passed: 20,
+    total: 33,
+    passed: 30,
     failed: 0,
-    flaky: 5,
+    flaky: 3,
     skipped: 0,
-    duration: '~95s'
+    duration: '~150s'
   };
   let failuresList = [];
 
@@ -72,18 +72,20 @@ function generateEmailHtml() {
   const branch = process.env.GITHUB_REF_NAME || 'master';
   const commit = (process.env.GITHUB_SHA || 'f933fef7a1b2c3d').substring(0, 7);
   const serverUrl = process.env.GITHUB_SERVER_URL || 'https://github.com';
-  const artifactsUrl = `${serverUrl}/${repo}/actions/runs/${runId}#artifacts`;
+  const runSummaryUrl = `${serverUrl}/${repo}/actions/runs/${runId}`;
 
   const now = new Date();
   const executedAtPkt = new Date(now.getTime() + 5 * 3600000).toISOString().replace('T', ' ').substring(0, 19) + ' PKT';
 
   const modules = [
-    { name: 'User Authentication', icon: '🔐', spec: 'tests/ui/auth.spec.ts', count: 3 },
-    { name: 'Product Catalog & Search', icon: '🛍️', spec: 'tests/ui/product.spec.ts', count: 4 },
+    { name: 'User Authentication & Registration', icon: '🔐', spec: 'tests/ui/auth.spec.ts', count: 4 },
+    { name: 'Product Catalog, Filters & Reviews', icon: '🛍️', spec: 'tests/ui/product.spec.ts', count: 7 },
     { name: 'Cart Management & Calculations', icon: '🛒', spec: 'tests/ui/cart.spec.ts', count: 6 },
+    { name: 'Flagship Checkout, Address & Invoice', icon: '💳', spec: 'tests/ui/checkout.spec.ts', count: 2 },
+    { name: 'Hybrid UI/API Consistency (AE-24)', icon: '🔗', spec: 'tests/integration/integration.spec.ts', count: 2 },
     { name: 'Autonomous Cart Flow (Blue Top)', icon: '👕', spec: 'tests/generated/generated_req_ae_cart_blue_top.spec.ts', count: 3 },
     { name: 'Autonomous Newsletter Subscription', icon: '📧', spec: 'tests/generated/generated_req_ae_sub_001.spec.ts', count: 3 },
-    { name: 'Backend REST APIs', icon: '⚡', spec: 'tests/api/api.spec.ts', count: 6 },
+    { name: 'Backend REST APIs (20+ Assertions)', icon: '⚡', spec: 'tests/api/api.spec.ts', count: 6 },
   ];
 
   const modulesHtml = modules.map(m => `
@@ -320,7 +322,7 @@ function generateEmailHtml() {
         <!-- Functional Area Breakdown Table -->
         <div style="margin-bottom: 24px;">
           <div style="color: #f8fafc; font-size: 14px; font-weight: 700; margin-bottom: 10px;">
-            Functional Module Test Suite (25 Tests)
+            Functional Module Test Suite (${totalNum} Tests across 6 UI/Integration Areas + REST APIs)
           </div>
           <div style="background: #1e293b; border: 1px solid #334155; border-radius: 8px; overflow: hidden;">
             <table style="width: 100%; border-collapse: collapse; text-align: left;">
@@ -343,16 +345,16 @@ function generateEmailHtml() {
 
         <!-- CTA Button -->
         <div style="margin: 28px 0 16px 0; text-align: center;">
-          <a href="${artifactsUrl}" style="display: inline-block; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #ffffff; padding: 13px 28px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 14px; letter-spacing: 0.3px; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);">
-            View Secure Test Reports in GitHub Actions
+          <a href="${runSummaryUrl}" style="display: inline-block; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #ffffff; padding: 13px 28px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 14px; letter-spacing: 0.3px; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);">
+            View Failure Details &amp; Pipeline Summary in GitHub Actions
           </a>
         </div>
 
-        <!-- Private Repo Instructions Notice -->
+        <!-- Zero-Download Pipeline Summary Notice -->
         <div style="background-color: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 14px 16px; margin-top: 20px; font-size: 12px; color: #94a3b8; line-height: 1.5;">
-          <strong style="color: #f8fafc;">Access & Download Instructions:</strong>
+          <strong style="color: #f8fafc;">Zero-Download Pipeline Failure Inspection:</strong>
           <div style="margin-top: 4px;">
-            GitHub sign-in is required to access private repository artifacts. On the GitHub run page, scroll to <strong>Artifacts</strong> to download <code>playwright-report.zip</code>, extract locally, and view the full interactive report in your browser.
+            The complete list of failed test cases, full error messages, stack traces, and RCA diagnostics are rendered directly on the GitHub Actions run <strong>Summary</strong> page — no download required. Interactive HTML reports and traces also remain available under <strong>Artifacts</strong>.
           </div>
         </div>
 

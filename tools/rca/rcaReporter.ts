@@ -156,6 +156,11 @@ export default class RcaReporter implements Reporter {
   }
 
   async onEnd(result: FullResult): Promise<void> {
+    // Skip writing empty RCA artifacts during dry-run discovery (e.g. `playwright test --list`)
+    if (this.testMap.size === 0 && result.status === 'passed') {
+      return;
+    }
+
     const durationMs = Date.now() - this.startTime;
 
     let passedCount = 0;

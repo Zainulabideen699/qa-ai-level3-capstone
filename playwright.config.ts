@@ -10,13 +10,13 @@ export default defineConfig({
   reporter: envConfig.isCi
     ? [
         ['list'],
-        ['html'],
+        ['html', { open: 'never' }],
         ['json', { outputFile: 'reports/playwright-results.json' }],
         ['junit', { outputFile: 'reports/junit-results.xml' }],
         ['./tools/rca/rcaReporter.ts'],
       ]
     : [
-        ['html'],
+        ['html', { open: 'never' }],
         ['json', { outputFile: 'reports/playwright-results.json' }],
         ['junit', { outputFile: 'reports/junit-results.xml' }],
         ['./tools/rca/rcaReporter.ts'],

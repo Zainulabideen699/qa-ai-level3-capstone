@@ -150,6 +150,20 @@ function createMockRcaOutput(failures: Array<{ testId: string; category: RcaCate
 test.describe('Agent 6: Quality Reporting Agent - Invariants, Governance & Metric Validation', () => {
   const fallbackProvider = new ModelFreeFallbackProvider();
   const agent = new QualityReportingAgent(fallbackProvider);
+  const executiveDashboardPath = path.resolve(process.cwd(), 'reports', 'quality-summary.md');
+  let originalExecutiveDashboard: string | null = null;
+
+  test.beforeAll(() => {
+    if (fs.existsSync(executiveDashboardPath)) {
+      originalExecutiveDashboard = fs.readFileSync(executiveDashboardPath, 'utf8');
+    }
+  });
+
+  test.afterAll(() => {
+    if (originalExecutiveDashboard !== null) {
+      fs.writeFileSync(executiveDashboardPath, originalExecutiveDashboard, 'utf8');
+    }
+  });
 
   test('TC-VAL-QUAL-001: Recommends GO when all required checks pass and 100% test verification is complete', async () => {
     const requirement = createMockRequirement();

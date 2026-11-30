@@ -21,6 +21,7 @@
     "config/**/*",
     "src/**/*",
     "tests/**/*",
+    "tools/**/*",
     "playwright.config.ts"
   ]
 }
