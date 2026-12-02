@@ -79,7 +79,9 @@ jobs:
         if-no-files-found: ignore
 
     - name: Send Execution Report Email via Resend API
-      if: ${{ always() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+      # Temporarily paused to conserve Resend email quota; restore condition below to re-enable:
+      # if: ${{ always() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+      if: false
       env:
         RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
         MAIL_TO: ${{ secrets.MAIL_TO }}
